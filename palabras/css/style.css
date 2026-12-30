@@ -68,3 +68,5 @@ svg,img { pointer-events:none; }
 .sound svg { width:62%; height:62%; stroke-width:2.400; } .sound .cross,.sound.off .waves { display:none; } .sound.off .cross { display:block; }
 @media (prefers-reduced-motion:reduce) { .hall.enter { transform:none; } }
 html { touch-action:manipulation; }
+/* узкое высокое окно (планшет стоймя): надпись на табличке меньше, чтобы не вылезала */
+@media (max-aspect-ratio:5/4) { .sign .word { height:5.500vw; gap:.6vw; } .sign .word.long { height:4.700vw; gap:.5vw; } .sign .word.two { height:8.300vw; gap:1vw; } .sign .word.two div { height:3.600vw; gap:.45vw; } }
