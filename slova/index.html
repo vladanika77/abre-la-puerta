@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Слова</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body data-screen="hall">
+<main class="hall" id="hall">
+  <div class="wall"></div><div class="floor"></div>
+  <div class="doors" id="doors"></div>
+  <div class="bar">
+    <button class="arrow" id="prev" tabindex="-1" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+    <div class="sign"><div class="word" id="word" aria-live="polite"></div></div>
+    <button class="arrow" id="next" tabindex="-1" aria-label="Далі"><svg viewBox="0 0 24 24"><path d="M9 4L17 12L9 20"/></svg></button>
+  </div>
+</main>
+<section class="room" id="room">
+  <div class="drape l"></div><div class="drape r"></div>
+  <div class="word title" id="title"></div>
+  <div class="cards" id="cards"></div>
+  <button class="back" id="back" tabindex="-1"><svg viewBox="0 0 48 32"><path d="M4 29V5H14V29M17 29V3H28V29M31 29V6H43V29M1 29H47M23 16V18M9 17V19M37 17V19"/></svg>БІБЛІОТЕКА</button>
+</section>
+<div class="fill" id="fill"></div>
+<section class="play" id="play">
+  <header><button class="lib" id="toLib" tabindex="-1"><svg viewBox="0 0 48 32"><path d="M4 29V5H14V29M17 29V3H28V29M31 29V6H43V29M1 29H47M23 16V18M9 17V19M37 17V19"/></svg>БІБЛІОТЕКА</button><div class="dots" id="dots"></div><span class="lang" id="lang">УКР</span><button class="round" id="btnPause" tabindex="-1" aria-label="Пауза"><svg viewBox="0 0 24 24"><path d="M8 5V19M16 5V19"/></svg></button></header>
+  <div class="stage">
+    <div class="scene" id="scene"><img id="pic" alt="" draggable="false" hidden><b id="nopic"></b><div class="fig" id="fig" hidden></div></div>
+    <div class="cur l"></div><div class="cur r"></div><div class="valance"></div><div class="spot" id="spot"></div><div class="bulbs" id="bulbs"></div>
+  </div>
+  <div class="board" id="board" aria-live="polite"></div>
+  <div class="pfloor" id="floor">
+    <button class="round hear" id="btnHear" tabindex="-1" aria-label="Послухати"><svg viewBox="0 0 24 24"><path d="M4 9H8L13 5V19L8 15H4ZM16.500 9A4 4 0 0 1 16.500 15M19 6.500A8 8 0 0 1 19 17.500"/></svg></button>
+    <div class="keys" id="keys" aria-hidden="true"></div>
+    <button class="space" id="btnNext" tabindex="-1" aria-label="Далі"><svg viewBox="0 0 120 24"><path d="M8 8V16H92V8M102 5L111 12L102 19"/></svg></button>
+  </div>
+</section>
+<section class="final" id="final">
+  <div class="big l"></div><div class="big r"></div><div class="night"></div><canvas id="fw"></canvas>
+  <div class="choices"><button id="endLib" tabindex="-1"><svg viewBox="0 0 48 32"><path d="M4 29V5H14V29M17 29V3H28V29M31 29V6H43V29M1 29H47M23 16V18M9 17V19M37 17V19"/></svg>БІБЛІОТЕКА</button><button id="endStop" tabindex="-1"><svg viewBox="0 0 48 32"><path d="M10 17L20 27L39 6"/></svg>ГОТОВО</button></div>
+  <button class="lib" id="byeLib" tabindex="-1"><svg viewBox="0 0 48 32"><path d="M4 29V5H14V29M17 29V3H28V29M31 29V6H43V29M1 29H47M23 16V18M9 17V19M37 17V19"/></svg></button>
+</section>
+<dialog id="pause"><h2>ПАУЗА</h2>
+  <label>ГОЛОС <input type="range" min="0" max="100" data-vol="voz"></label><label>ЗВУКИ <input type="range" min="0" max="100" data-vol="sonidos"></label>
+  <button id="btnResume">ДАЛІ</button></dialog>
+<button class="sound" id="sound" tabindex="-1" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M4 9H8L13 5V19L8 15H4Z"/><path class="waves" d="M16.500 9A4 4 0 0 1 16.500 15M19 6.500A8 8 0 0 1 19 17.500"/><path class="cross" d="M17 9.500L22 14.500M22 9.500L17 14.500"/></svg></button>
+<script src="js/encaje.js"></script>
+<script src="js/letters.js"></script>
+<script src="js/doors.js"></script>
+<script src="js/temas.js"></script>
+<script src="js/figura.js"></script>
+<script src="temas/animales/palabras.js"></script>
+<script src="temas/comida/palabras.js"></script>
+<script src="temas/frutas/palabras.js"></script>
+<script src="temas/bebidas/palabras.js"></script>
+<script src="temas/verbos/palabras.js"></script>
+<script src="temas/colores/palabras.js"></script>
+<script src="temas/tiempo/palabras.js"></script>
+<script src="temas/cuerpo/palabras.js"></script>
+<script src="temas/sentimientos/palabras.js"></script>
+<script src="temas/transportes/palabras.js"></script>
+<script src="temas/deportes/palabras.js"></script>
+<script src="temas/lugares/palabras.js"></script>
+<script src="temas/casa/palabras.js"></script>
+<script src="temas/ropa/palabras.js"></script>
+<script src="temas/objetos/palabras.js"></script>
+<script src="temas/numeros/palabras.js"></script>
+<script src="temas/amables/palabras.js"></script>
+<script src="temas/fiestas/palabras.js"></script>
+<script src="temas/familia/palabras.js"></script>
+<script src="temas/naturaleza/palabras.js"></script>
+<script src="temas/juegos/palabras.js"></script>
+<script src="temas/instrumentos/palabras.js"></script>
+<script src="temas/adjetivos/palabras.js"></script>
+<script src="temas/extra/palabras.js"></script>
+<script src="temas/pronombres/palabras.js"></script>
+<script src="temas/dia/palabras.js"></script>
+<script src="temas/formas/palabras.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/fireworks.js"></script>
+<script src="js/game.js"></script>
+<script src="js/library.js"></script>
+</body>
+</html>

@@ -3,9 +3,9 @@ const JUEGOS = [
   { id: 'palabras', color: '#2f8f5b', listo: true, zip: 'descargas/palabras-es.zip', mb: 27,
     fotos: ['palabras/images/leon.webp', 'palabras/temas/verbos/saltar.webp', 'palabras/temas/frutas/manzana.webp', 'palabras/temas/familia/familia.webp'],
     es: ['Palabras', 'En español. 27 temas, 315 palabras.'], uk: ['Слова', 'Іспанською. 27 тем, 315 слів.'] },
-  { id: 'slova', color: '#2673b8', listo: false,
+  { id: 'slova', color: '#2673b8', listo: true, zip: 'descargas/slova-uk.zip', mb: 28,
     fotos: ['palabras/images/gato.webp', 'palabras/temas/naturaleza/flor.webp', 'palabras/images/sol.webp', 'palabras/temas/juegos/pelota.webp'],
-    es: ['Palabras', 'En ucraniano.'], uk: ['Слова', 'Українською.'] },
+    es: ['Palabras', 'En ucraniano. 27 temas, 315 palabras.'], uk: ['Слова', 'Українською. 27 тем, 315 слів.'] },
   { id: 'frases', color: '#c9472f', listo: false,
     fotos: ['palabras/temas/pronombres/yo.webp', 'palabras/temas/verbos/comer.webp', 'palabras/temas/frutas/manzana.webp', 'palabras/temas/amables/gracias.webp'],
     es: ['Frases', 'De las palabras a las frases.'], uk: ['Речення', 'Від слів до речень.'] }
