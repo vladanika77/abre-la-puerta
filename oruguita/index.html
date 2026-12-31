@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Гусеничка</title>
+<meta name="description" content="La oruguita · Гусеничка: juego gratuito para aprender a usar las flechas del teclado y formar palabras.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#3a1f4d;--cream:#fff6df;--hot:#ff2e4d;--sun:#ffd92e;--soil:#7a4524}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow:hidden}
+body{margin:0;color-scheme:light;background:#4d9e3c;color:var(--ink);font:600 16px/1.45 "Trebuchet MS","Segoe UI",system-ui,sans-serif;display:grid;grid-template:auto auto 1fr/1fr auto;user-select:none;-webkit-user-select:none}
+button,select{font:inherit;color:inherit;cursor:pointer;border:0}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+header{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--soil);color:var(--cream)}
+header button{min-height:44px;padding:0 16px;border-radius:12px;background:#0004}
+header :focus-visible{outline-color:var(--sun)}
+#lvl{white-space:nowrap;font-size:18px}
+#dots{display:flex;gap:6px;margin-right:auto;flex-wrap:wrap}
+#dots i{width:16px;height:16px;border-radius:50%;background:#0005}#dots i.on{background:var(--sun)}
+#task{grid-row:2;grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 26px;padding:10px 12px;background:var(--cream);min-height:84px}
+#task[hidden]{display:none}
+#pic{font-size:52px;line-height:1}
+#task .w{display:flex;gap:5px}
+#task b{display:grid;place-items:center;width:var(--t);height:calc(var(--t)*1.15);border-radius:12px;background:#ecdcb6;font-size:calc(var(--t)*.68);line-height:1;color:#3a1f4d}
+#task b.ok{background:#3fae49;color:#fff}
+#task b.now{background:var(--sun);box-shadow:0 0 0 4px var(--hot);animation:hop .6s ease-in-out infinite alternate}
+@keyframes hop{to{translate:0 -4px}}
+#yard{grid-row:3;position:relative;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#side{grid-row:3;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;width:270px;padding:16px;background:#3b8430}
+#say{font-size:30px;line-height:1.1;color:#fff;min-height:1.2em;text-align:center}
+#keys{display:grid;grid-template-columns:repeat(3,76px);gap:8px}
+#keys div{height:76px;border-radius:16px;background:#fff;box-shadow:0 6px 0 #b9c7a8;display:grid;place-items:center;touch-action:none}
+#keys svg{width:44px;height:44px;fill:var(--ink)}
+#keys .up{grid-column:2}#keys .left{grid-column:1}
+#keys .off{opacity:.35}
+#keys .hint{background:var(--hot);box-shadow:0 6px 0 #a3142d,0 0 0 6px var(--sun);animation:pul .6s ease-in-out infinite alternate}#keys .hint svg{fill:#fff}
+#keys .down1{translate:0 5px;box-shadow:0 1px 0 #b9c7a8,0 0 0 5px #fff}
+@keyframes pul{to{scale:1.08}}
+@media(max-width:820px){body{grid-template:auto auto 1fr auto/1fr}#side{grid-row:4;width:auto;flex-direction:row;justify-content:center;padding:10px}#say{min-width:110px;font-size:22px}#keys{grid-template-columns:repeat(3,62px)}#keys div{height:56px}}
+#panel{position:fixed;inset:0;z-index:5;display:grid;place-items:safe center center;overflow:auto;padding:16px;background:#1f4a1766}
+#panel[hidden]{display:none}
+#card{width:min(560px,100%);background:var(--cream);border-radius:28px;padding:clamp(18px,4vw,30px);box-shadow:0 10px 0 #d9bf85,0 24px 50px #0006}
+h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05}
+#msg{margin:10px 0 16px}
+fieldset{border:0;margin:0 0 10px;padding:0;display:grid;grid-template-columns:120px 1fr;align-items:center;gap:10px}
+select{width:100%;min-height:46px;border-radius:14px;background:#ecdcb6;padding:0 12px;font-size:16px}
+.seg{display:flex;gap:4px;background:#ecdcb6;border-radius:14px;padding:4px}
+.seg label{flex:1;position:relative;text-align:center}
+.seg input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg em{font-style:normal;display:grid;place-items:center;min-height:42px;line-height:1.15;padding:2px 6px;border-radius:11px}
+.seg input:checked+em{background:var(--ink);color:#fff}
+.seg input:focus-visible+em{outline:4px solid var(--hot)}
+#go{width:100%;min-height:60px;margin-top:6px;border-radius:18px;background:var(--hot);color:#fff;font-size:24px;font-weight:700;box-shadow:0 5px 0 #a3142d}
+#go:active{translate:0 4px;box-shadow:0 1px 0 #a3142d}
+@media(max-width:520px){fieldset{grid-template-columns:1fr;gap:3px}header{gap:8px;padding:8px}header button{padding:0 10px}#dots i{width:10px;height:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#home{display:grid;place-items:center;min-height:44px;margin-top:10px;color:var(--ink)}
+</style>
+</head>
+<body>
+<header><span id="lvl"></span><span id="dots"></span><button id="snd"></button><button id="pause" hidden></button></header>
+<div id="task" hidden></div>
+<div id="yard"><canvas id="cv"></canvas></div>
+<div id="side"><div id="say" aria-live="polite"></div><div id="keys"></div></div>
+<div id="panel"><div id="card">
+  <h1 id="ttl"></h1><p id="msg"></p>
+  <div id="opts">
+    <fieldset><span data-t="lang"></span><select id="lang"><option value="ru">Русский</option><option value="uk">Українська</option><option value="es">Español</option><option value="en">English</option></select></fieldset>
+    <fieldset><span data-t="level"></span><select id="stage"></select></fieldset>
+    <fieldset><span data-t="move"></span><div class="seg" id="s-move"></div></fieldset>
+    <fieldset><span data-t="hint"></span><div class="seg" id="s-hint"></div></fieldset>
+    <fieldset><span data-t="voice"></span><div class="seg" id="s-voice"></div></fieldset>
+  </div>
+  <button id="go"></button>
+  <a id="home" href="../index.html"></a>
+</div></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- Тексты ---------- */
+const TEXT={
+  ru:{name:'Гусеничка',intro:'Гусеничка проголодалась. Нажимай стрелки на клавиатуре и веди её к еде. Спешить не нужно.',play:'Играть',pause:'Пауза',paused:'Гусеничка тебя ждёт.',go:'Продолжить',
+    on:'Звук включён',off:'Звук выключен',lang:'Язык',level:'Уровень',move:'Как ползёт',hint:'Подсказка',voice:'Голос',
+    moves:['По шагу','Сама'],hints:['Всегда','Попозже','Без неё'],voices:['Говорит','Молчит'],
+    dir:{up:'Вверх',down:'Вниз',left:'Влево',right:'Вправо'},no:['Не-а!','Не та!','Фу-у!'],yum:['Ням!','Вкусно!','Хрум!'],
+    win:'Ура!',done:'Гусеничка наелась и стала бабочкой! Дальше:',all:'Все уровни пройдены! Гусеничка стала самой красивой бабочкой.',next:'Дальше',again:'Ещё раз',
+    st:['вправо и влево','вверх и вниз','все четыре стрелки','с поворотами','вокруг кустов','слова','слова и лишние буквы','предложения']},
+  uk:{name:'Гусеничка',intro:'Гусеничка зголодніла. Натискай стрілки на клавіатурі й веди її до їжі. Поспішати не треба.',play:'Грати',pause:'Пауза',paused:'Гусеничка на тебе чекає.',go:'Продовжити',
+    on:'Звук увімкнено',off:'Звук вимкнено',lang:'Мова',level:'Рівень',move:'Як повзе',hint:'Підказка',voice:'Голос',
+    moves:['По кроку','Сама'],hints:['Завжди','Пізніше','Без неї'],voices:['Говорить','Мовчить'],
+    dir:{up:'Вгору',down:'Вниз',left:'Ліворуч',right:'Праворуч'},no:['Ні-ні!','Не та!','Фу-у!'],yum:['Ням!','Смачно!','Хрум!'],
+    win:'Ура!',done:'Гусеничка наїлася і стала метеликом! Далі:',all:'Усі рівні пройдено! Гусеничка стала найкрасивішим метеликом.',next:'Далі',again:'Ще раз',
+    st:['праворуч і ліворуч','вгору і вниз','усі чотири стрілки','з поворотами','навколо кущів','слова','слова і зайві літери','речення']},
+  es:{name:'La oruguita',intro:'La oruguita tiene hambre. Pulsa las flechas del teclado y llévala hasta la comida. No hay prisa.',play:'Jugar',pause:'Pausa',paused:'La oruguita te espera.',go:'Continuar',
+    on:'Con sonido',off:'Sin sonido',lang:'Idioma',level:'Nivel',move:'Se mueve',hint:'Pista',voice:'Voz',
+    moves:['Paso a paso','Sola'],hints:['Siempre','Más tarde','Sin pista'],voices:['Habla','Callada'],
+    dir:{up:'Arriba',down:'Abajo',left:'Izquierda',right:'Derecha'},no:['¡No, no!','¡Esa no!','¡Puaj!'],yum:['¡Ñam!','¡Qué rico!','¡Mmm!'],
+    win:'¡Bravo!',done:'¡La oruguita ha comido y ya es una mariposa! Ahora:',all:'¡Todos los niveles superados! La oruguita es la mariposa más bonita.',next:'Seguir',again:'Otra vez',
+    st:['derecha e izquierda','arriba y abajo','las cuatro flechas','con giros','entre arbustos','palabras','palabras y letras de más','frases']},
+  en:{name:'Little caterpillar',intro:'The caterpillar is hungry. Press the arrow keys and lead it to the food. There is no hurry.',play:'Play',pause:'Pause',paused:'The caterpillar is waiting for you.',go:'Continue',
+    on:'Sound on',off:'Sound off',lang:'Language',level:'Level',move:'Moves',hint:'Hint',voice:'Voice',
+    moves:['Step by step','By itself'],hints:['Always','Later','None'],voices:['Speaks','Quiet'],
+    dir:{up:'Up',down:'Down',left:'Left',right:'Right'},no:['Nope!','Not that!','Yuck!'],yum:['Yum!','Tasty!','Crunch!'],
+    win:'Hooray!',done:'The caterpillar is full and has become a butterfly! Next:',all:'You finished every level! The caterpillar is the prettiest butterfly.',next:'Next',again:'Again',
+    st:['right and left','up and down','all four arrows','with turns','around the bushes','words','words and extra letters','sentences']}
+};
+const WORDS={
+  ru:'КОТ🐱 ДОМ🏠 СЫР🧀 ЛЕВ🦁 МЯЧ⚽ ЧАЙ🍵 ЛИСА🦊 РЫБА🐟 РОЗА🌹 СЛОН🐘 ЛУНА🌙 МАМА👩 ТОРТ🎂 ЁЛКА🎄',
+  uk:'КІТ🐱 ДІМ🏠 СИР🧀 ЛЕВ🦁 ЛИС🦊 ЧАЙ🍵 РИБА🐟 СЛОН🐘 МАМА👩 ТОРТ🎂 КАВУН🍉 СОВА🦉 ЗАЄЦЬ🐰',
+  es:'SOL🌞 PAN🍞 OSO🐻 PEZ🐟 GATO🐱 CASA🏠 LEÓN🦁 LUNA🌙 ROSA🌹 FLOR🌼 MAMÁ👩 PIÑA🍍 TREN🚂',
+  en:'CAT🐱 DOG🐶 SUN🌞 BEE🐝 PIG🐷 COW🐮 FOX🦊 FISH🐟 MOON🌙 LION🦁 TREE🌳 CAKE🎂 FROG🐸'
+};
+// Предложения: можно дописывать свои, в кавычках через запятую. Последним идёт картинка
+const SENT={
+  ru:['Я ИГРАЮ 🧸','МАМА ДОМА 🏠','Я ЕМ ЯБЛОКО 🍎','Я ЛЮБЛЮ МАМУ ❤️','Я ХОЧУ ПИТЬ 🥤','КОТ ЕСТ РЫБУ 🐱','ПАПА ЧИТАЕТ 📖','СОЛНЦЕ СВЕТИТ 🌞','МЫ ИДЁМ ДОМОЙ 🏡'],
+  uk:['Я ГРАЮ 🧸','МАМА ВДОМА 🏠','Я ЇМ ЯБЛУКО 🍎','Я ЛЮБЛЮ МАМУ ❤️','Я ХОЧУ ПИТИ 🥤','КІТ ЇСТЬ РИБУ 🐱','ТАТО ЧИТАЄ 📖','СОНЦЕ СВІТИТЬ 🌞','МИ ЙДЕМО ДОДОМУ 🏡'],
+  es:['YO JUEGO 🧸','PAPÁ LEE 📖','QUIERO AGUA 🥤','EL SOL BRILLA 🌞','VAMOS A CASA 🏡','COMO UNA PERA 🍐','TENGO UN GATO 🐱','AMO A MI MAMÁ ❤️'],
+  en:['I PLAY 🧸','DAD READS 📖','I EAT CAKE 🎂','I SEE A CAT 🐱','WE GO HOME 🏡','I WANT WATER 🥤','I LOVE MOM ❤️','THE SUN IS UP 🌞']
+};
+const FOOD=['🍎','🍓','🍐','🍌','🍇','🍒','🍉','🥕'];
+const D={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+const COL=['#ff8a1f','#ffd92e','#ff5fa8','#38b6ff','#a66bff','#ff5a4a'];
+const COLS=11,ROWS=7;
+const NEED=[6,6,8,8,8,5,5,3];              // сколько заданий на уровне
+const DELAY=[0,0,0,1.2,2,3,4];             // через сколько секунд подсказать, по мере обучения
+
+/* ---------- Сохранение ---------- */
+let save={lang:['uk','es','en'].find(l=>(navigator.language||'').startsWith(l))||'ru',stage:0,move:'step',hint:'auto',voice:'on',sound:true,know:{up:0,down:0,left:0,right:0}};
+try{const s=JSON.parse(localStorage.getItem('gusenichka')||'{}');save={...save,...s,know:{...save.know,...s.know}}}catch(e){}
+const store=()=>{try{localStorage.setItem('gusenichka',JSON.stringify(save))}catch(e){}};
+{const h=location.hash.slice(1);if(TEXT[h])save.lang=h}
+if(!TEXT[save.lang])save.lang='ru';
+const T=()=>TEXT[save.lang];
+const pickOf=a=>a[Math.random()*a.length|0];
+
+/* ---------- Звук: у каждой буквы своя нота, те же, что в «Буквопаде» ---------- */
+let ac;
+const zipn=(s,a)=>Object.fromEntries([...s].map((c,i)=>[c,a[i]]));
+const NOTE={...zipn('MKCXTDQUHNVLAFSJERZOYIÑPBWG',[...Array(27).keys()].map(n=>n-12)),
+  ...zipn('МКСТДНВЛПРЗБГАОИІЕУЯЮЄЇЖФЙХЦЧШЩЬҐЫЁЭЪ',[0,2,4,5,9,11,14,17,21,23,26,29,33,12,19,16,24,7,28,31,1,3,6,8,10,13,15,18,20,22,25,27,30,24,6,3,30].map(n=>n-14))};
+const plain=c=>({'Á':'A','É':'E','Í':'I','Ó':'O','Ú':'U','Ü':'U'}[c]||c);
+function tone(f0,f1,t,type,v,at=0){
+  if(!save.sound||!ac)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime+at;
+  o.type=type;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+t);
+  a.gain.setValueAtTime(.0001,n);a.gain.linearRampToValueAtTime(v,n+.006);a.gain.exponentialRampToValueAtTime(.0008,n+t);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+t+.02)}
+const pluck=(s,at=0,v=.3)=>{const f=523.25*2**(s/12);tone(f,f,.7,'sine',v,at);tone(f*3.93,f*3.93,.2,'sine',v*.25,at)};
+const note=(c,at)=>{const s=NOTE[plain(c)];if(s!==undefined)pluck(s,at)};
+const STEP={up:7,right:4,left:2,down:-1};   // у каждой стрелки свой звук: вверх выше, вниз ниже
+// Голос самого компьютера, если для языка он установлен
+function speak(s){
+  if(save.voice!=='on'||!save.sound||!window.speechSynthesis)return;
+  try{const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(save.lang)&&v.localService);if(!v)return;
+    speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s.toLowerCase());u.voice=v;u.lang=v.lang;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- Поле ---------- */
+const cv=$('cv'),g=cv.getContext('2d');
+let W=0,H=0,C=60,X0=0,Y0=0,back;
+let mode='menu',things=[],bush=[],trail=[],segs=[],dir='right',moving=null,queue=null,auto=null,idle=0,clock=0;
+let n=0,quest=null,shake=0,bump=0,bumpD=null,mouth=0,dance=0,bubble=null,bits=[],later=[],wasSaid='',lastPick='',seen=false,bag=[];
+const S=()=>save.stage;
+const letters=()=>S()>4;
+const lane=(x,y)=>S()===0?y===3:S()===1?x===5:true;
+const inside=(x,y)=>x>=0&&y>=0&&x<COLS&&y<ROWS&&lane(x,y);
+const at=(x,y)=>things.find(t=>t.x===x&&t.y===y);
+const isBush=(x,y)=>bush.some(b=>b[0]===x&&b[1]===y);
+const head=()=>trail[0];
+const need=()=>quest?.words?quest.words[quest.w][quest.i]:null;
+const good=t=>!t.ch||t.ch===need();
+
+// Расстояния от еды до каждой клетки: по ним видно, какая стрелка сейчас верная
+function reach(avoid=true){
+  const d={},q=[];for(const t of things)if(good(t)){d[t.x+','+t.y]=0;q.push([t.x,t.y])}
+  while(q.length){const [x,y]=q.shift();for(const k in D){const a=x+D[k][0],b=y+D[k][1],o=at(a,b);
+    if(!inside(a,b)||isBush(a,b)||d[a+','+b]!==undefined||avoid&&o&&!good(o))continue;d[a+','+b]=d[x+','+y]+1;q.push([a,b])}}
+  return d}
+function right(){ // верные стрелки, первой та, что не требует поворота
+  if(!things.length)return [];const [x,y]=head(),d=reach(),c=d[x+','+y];
+  return Object.keys(D).filter(k=>d[(x+D[k][0])+','+(y+D[k][1])]<c).sort((a,b)=>rank(a)-rank(b))}
+const BACK={up:"down",down:"up",left:"right",right:"left"},rank=k=>k===dir?0:k===BACK[dir]?2:1; // разворот на собственный хвост в последнюю очередь
+
+const free=(x,y)=>inside(x,y)&&!isBush(x,y)&&!at(x,y)&&!trail.some(c=>c[0]===x&&c[1]===y);
+function cells(f){if(!f){const a=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inside(x,y)&&(x!==head()[0]||y!==head()[1]))a.push([x,y]);return a}
+  const a=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(free(x,y)&&f(x,y))a.push([x,y]);return a}
+function start(){ // гусеничка в начале уровня
+  trail=Array.from({length:4},(_,i)=>S()===1?[5,3+i]:[5-i,3]);segs=[{},{},{}];dir=S()===1?'up':'right';moving=queue=auto=null;n=0;things=[];bush=[];bits=[];later=[];lastPick='';bag=[];quest=null;shake=bump=dance=0;bubble=null}
+function deal(){
+  things=[];idle=0;seen=false;const [hx,hy]=head();
+  if(!letters()){
+    if(S()===4){for(let k=0;k<60;k++){bush=[];const c=cells((x,y)=>Math.abs(x-hx)+Math.abs(y-hy)>1);for(let i=0;i<14&&c.length;i++)bush.push(c.splice(Math.random()*c.length|0,1)[0]);
+      if(food((x,y)=>Math.abs(x-hx)+Math.abs(y-hy)>4)&&reach()[hx+','+hy]!==undefined)break;things=[]}
+      if(!things.length||reach()[hx+','+hy]===undefined){bush=[];things=[];food(()=>true)}}
+    else if(S()<3){const far=(x,y)=>Math.abs(x-hx)+Math.abs(y-hy)>1&&(x===hx||y===hy),side=(x,y)=>x>hx?'r':x<hx?'l':y>hy?'d':'u';
+      food((x,y)=>far(x,y)&&side(x,y)!==lastPick)||food(far)||food(()=>true)||food(null);const t=things[0];lastPick=side(t.x,t.y)}
+    else food((x,y)=>Math.abs(x-hx)>1&&Math.abs(y-hy)>1)||food(()=>true);
+  }else{
+    if(!quest||quest.w>=quest.words.length){
+      const pool=S()===7?SENT[save.lang]:WORDS[save.lang].split(' ');if(!bag.length)bag=S()===7?[...pool]:[...pool].sort(()=>Math.random()-.5);
+      const raw=bag.shift(),m=S()===7?raw.lastIndexOf(' '):[...raw].findIndex(c=>!NOTE.hasOwnProperty(plain(c)));
+      const txt=S()===7?raw.slice(0,m):[...raw].slice(0,m).join(''),pic=S()===7?raw.slice(m+1):[...raw].slice(m).join('');
+      quest={words:txt.split(' '),w:0,i:0,pic};
+    }
+    const list=[...quest.words[quest.w]];
+    if(S()===6){const abc=[...new Set([...WORDS[save.lang]].filter(c=>NOTE[c]!==undefined&&!list.includes(c)))];for(let i=0;i<3;i++)list.push(abc.splice(Math.random()*abc.length|0,1)[0])}
+    for(const ch of list){
+      const apart=r=>(x,y)=>Math.max(Math.abs(x-hx),Math.abs(y-hy))>1&&things.every(t=>Math.max(Math.abs(t.x-x),Math.abs(t.y-y))>r);
+      const c=[1,0].map(r=>cells(apart(r))).find(c=>c.length)||cells(()=>true);const [x,y]=pickOf(c);things.push({x,y,ch,t:0,col:pickOf(COL)});
+    }
+  }
+  task();
+}
+function food(f){const c=cells(f);if(!c.length)return false;const [x,y]=pickOf(c);things.push({x,y,e:pickOf(FOOD),t:0});return true}
+function task(){
+  const q=quest;$('task').hidden=!letters();
+  if(letters()&&q){const len=q.words.join(' ').length;$('task').style.setProperty('--t',Math.max(26,Math.min(56,(innerWidth-130)/len-6))+'px');
+    $('task').innerHTML=`<span id="pic">${q.pic}</span>`+q.words.map((w,a)=>`<span class="w">${[...w].map((c,i)=>`<b class="${a<q.w||a===q.w&&i<q.i?'ok':a===q.w&&i===q.i?'now':''}">${c}</b>`).join('')}</span>`).join('')}
+  $('lvl').textContent=T().level+' '+(S()+1);
+  $('dots').innerHTML=Array.from({length:NEED[S()]},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
+  $('snd').textContent=save.sound?T().on:T().off;
+  for(const k in D)key(k).classList.toggle('off',S()===0&&(k==='up'||k==='down')||S()===1&&(k==='left'||k==='right'));
+}
+
+/* ---------- Ход ---------- */
+function go(k){ // шаг в сторону k
+  const [x,y]=head(),a=x+D[k][0],b=y+D[k][1];dir=k;idle=0;seen=false;
+  if(!inside(a,b)||isBush(a,b)){bump=1;bumpD=k;auto=null;tone(190,120,.16,'sine',.25);return}
+  const t=at(a,b);
+  if(t&&!good(t)){no(t);return}
+  trail.unshift([a,b]);while(trail.length>segs.length+2)trail.pop();
+  moving={p:0,t};pluck(STEP[k]-12,0,.12);
+}
+function no(t){ // чужая буква: гусеничка мотает головой
+  shake=1;t.no=1;auto=null;queue=null;bubble={s:pickOf(T().no),t:1.5};
+  tone(330,250,.16,'triangle',.3);tone(250,180,.24,'triangle',.3,.2);
+}
+function eat(t){
+  things.splice(things.indexOf(t),1);mouth=1;auto=save.move==='auto'?auto:null;
+  segs.unshift({ch:t.ch,col:t.col});if(S()<2&&segs.length>4)segs.pop(); // на узкой дорожке не растёт длиннее, чтобы осталось место
+ trail.push([...trail[trail.length-1]]);
+  queue=null;pop(t.x,t.y,14);
+  if(t.ch){note(t.ch);quest.i++;
+    if(quest.i<quest.words[quest.w].length){idle=0;task();return}
+    const w=quest.words[quest.w];quest.w++;quest.i=0;task();
+    const end=quest.w>=quest.words.length,all=end?quest.words.join(' '):w;
+    mode='party';auto=queue=null;dance=1;things=[];
+    [...all.replace(/ /g,'')].forEach((c,i)=>later.push({t:.45+i*.17,f:()=>note(c)}));
+    const len=.6+all.length*.17;later.push({t:len,f:()=>speak(all)});
+    if(end)bubble={s:quest.pic,t:len+1.2,big:true};
+    later.push({t:len+(end?1.5:.6),f:()=>{segs=[{},{},{}];trail.length=Math.min(trail.length,5);dance=0;mode='play';if(end){n++;task();if(n>=NEED[S()])return win()}deal()}});
+    return}
+  n++;tone(420,160,.09,'square',.07);tone(420,160,.09,'square',.07,.12);pluck(12,.05,.2);bubble={s:pickOf(T().yum),t:1};task();
+  if(n>=NEED[S()]){mode='party';dance=1;auto=queue=null;later.push({t:1.3,f:win})}else deal();
+}
+function press(k,rep){
+  if(mode!=='play'||!k)return;
+  const b=key(k);b.classList.add('down1');setTimeout(()=>b.classList.remove('down1'),140);
+  if(!rep&&!moving){const r=right();
+    if(r.includes(k)){if(!seen||save.know[k]<3)save.know[k]=Math.min(6,save.know[k]+1)}else if(r[0])save.know[r[0]]=Math.max(0,save.know[r[0]]-1);store()}
+  if(!rep){$('say').textContent=T().dir[k];if(wasSaid!==k||!letters()&&Math.random()<.3)speak(T().dir[k]);wasSaid=k}
+  if(save.move==='auto')auto=k;
+  if(moving||shake>.5||bump>.5){if(!rep||moving&&moving.p>.5)queue=k;return}
+  go(k);
+}
+function win(){
+  const end=S()===7;mode='win';n=0;
+  $('ttl').textContent=T().win+' 🦋';$('msg').textContent=end?T().all:T().done+' '+T().st[S()+1]+'.';$('go').textContent=end?T().again:T().next;
+  if(!end){save.stage++;store()}
+  [0,4,7,12].forEach((s,i)=>pluck(s,i*.13));stages();show('win');
+}
+
+/* ---------- Кадр ---------- */
+function pop(x,y,k){if(calm)k=4;for(let i=0;i<k;i++){const a=Math.random()*6.28,v=2+Math.random()*4;bits.push({x:x+.5,y:y+.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,l:1,c:pickOf(COL)})}}
+function step(dt){
+  clock+=dt;
+  for(const e of [...later])if((e.t-=dt)<=0){later.splice(later.indexOf(e),1);e.f()}
+  for(const t of things){t.t=Math.min(1,t.t+dt*3);if(t.no)t.no=Math.max(0,t.no-dt*1.4)}
+  for(const b of bits){b.l-=dt*1.4;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=9*dt}bits=bits.filter(b=>b.l>0);
+  shake=Math.max(0,shake-dt*1.1);bump=Math.max(0,bump-dt*4);mouth=Math.max(0,mouth-dt*2.2);
+  if(bubble&&(bubble.t-=dt)<=0)bubble=null;
+  if(dance&&Math.random()<dt*5)pop(Math.random()*COLS,Math.random()*3,5);
+  if(moving){moving.p+=dt/(save.move==='auto'?.8:.17);if(moving.p>=1){const t=moving.t;moving=null;if(t)eat(t)}}
+  if(mode!=='play')return hint(null);
+  if(!moving&&shake<.5&&bump<.5){
+    if(queue){const k=queue;queue=null;go(k)}else if(save.move==='auto'&&auto)go(auto)}
+  idle+=dt;
+  if(save.move==="auto"&&auto){const r=right()[0];hint(save.hint!=="off"&&r&&r!==auto&&r!==queue?r:null)} // ползёт сама: подсказываем только поворот
+  else if(!moving){const r=right()[0];
+    const wait=save.hint==='on'?0:save.hint==='off'?1e9:DELAY[save.know[r]||0];
+    hint(r&&idle>=wait?r:null)}
+}
+let hinted=null;
+const key=k=>$('keys').querySelector('.'+k);
+function hint(k){if(k)seen=true;if(k===hinted)return;if(hinted)key(hinted).classList.remove('hint');if(k){key(k).classList.add("hint");$("say").textContent=T().dir[k]}hinted=k}
+
+const ease=p=>p<.5?2*p*p:1-(2-2*p)**2/2;
+const mix=(a,b,p)=>[a[0]+(b[0]-a[0])*p,a[1]+(b[1]-a[1])*p];
+function emoji(s,x,y,z){g.font=`${z}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText(s,x,y+z*.06)}
+function disc(x,y,r,c){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=c;g.fill()}
+function ground(){ // трава рисуется один раз и хранится картинкой
+  back=document.createElement('canvas');back.width=cv.width;back.height=cv.height;const b=back.getContext('2d');b.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+  let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  b.fillStyle='#4d9e3c';b.fillRect(0,0,W,H);
+  for(let i=0;i<W*H/2600;i++){const x=r()*W,y=r()*H;b.strokeStyle=i%2?'#5fb34a':'#428c33';b.lineWidth=2.5;b.lineCap='round';b.beginPath();b.moveTo(x-4,y-7);b.lineTo(x,y);b.lineTo(x+4,y-8);b.stroke()}
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inside(x,y)){b.fillStyle='#7a4524';b.beginPath();b.roundRect(X0+x*C-5,Y0+y*C-5,C+10,C+14,14);b.fill()}
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inside(x,y)){b.fillStyle=(x+y)%2?'#b5e36b':'#a5d95a';b.fillRect(X0+x*C,Y0+y*C,C+.5,C+.5)}
+  if(S()<2)for(let i=0;i<44;i++){const x=r()*COLS|0,y=r()*ROWS|0;if([0,1,-1].some(k=>inside(x+k,y)||inside(x,y+k)))continue;const px=X0+(x+.2+r()*.6)*C,py=Y0+(y+.2+r()*.6)*C,c=['#fff','#ffd92e','#ff9bc8'][i%3];
+    for(let a=0;a<5;a++){b.beginPath();b.arc(px+Math.cos(a*1.257)*7,py+Math.sin(a*1.257)*7,5.5,0,7);b.fillStyle=c;b.fill()}b.beginPath();b.arc(px,py,4.5,0,7);b.fillStyle='#ff8a1f';b.fill()}
+}
+function draw(){
+  g.setTransform(1,0,0,1,0,0);g.drawImage(back,0,0);g.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+  g.save();g.translate(X0,Y0);
+  for(const [x,y] of bush){const cx=(x+.5)*C,cy=(y+.55)*C;disc(cx,cy+C*.1,C*.4,'#2c6b25');disc(cx-C*.2,cy,C*.25,'#3b8430');disc(cx+C*.2,cy,C*.25,'#3b8430');disc(cx,cy-C*.16,C*.28,'#4a9a3b');disc(cx-C*.1,cy-C*.05,C*.05,'#ff5a4a');disc(cx+C*.16,cy+C*.08,C*.05,'#ff5a4a')}
+  for(const t of things){const z=C*(.2+.8*t.t),cx=(t.x+.5)*C+(t.no?Math.sin(t.no*40)*C*.07:0),cy=(t.y+.5)*C,ok=good(t);
+    if(t.ch){const on=ok&&hinted;disc(cx,cy+C*.04,z*.42,'#0002');if(on)disc(cx,cy,z*(.46+(calm?0:Math.sin(clock*7)*.025)),'#ff2e4d');disc(cx,cy,z*.4,'#fff');
+      g.font=`700 ${z*.56}px "Trebuchet MS","Segoe UI",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#3a1f4d';g.fillText(t.ch,cx,cy+z*.03)}
+    else emoji(t.e,cx,cy-(calm?0:Math.abs(Math.sin(clock*3))*C*.05),z*.68)}
+  worm();
+  for(const b of bits){g.globalAlpha=Math.max(0,b.l);disc(b.x*C,b.y*C,C*.09,b.c)}g.globalAlpha=1;
+  g.restore();
+}
+function worm(){
+  const p=moving?ease(Math.min(1,moving.p)):1,pos=i=>{const a=trail[Math.min(i,trail.length-1)],b=trail[Math.min(i+1,trail.length-1)];return mix(b,a,p)};
+  const jig=i=>dance&&!calm?Math.sin(clock*11-i*.9)*C*.13:0;
+  for(let i=segs.length-1;i>=0;i--){const [x,y]=pos(i+1),s=segs[i],cx=(x+.5)*C,cy=(y+.5)*C+jig(i+1),r=C*(s.ch?.38:.33);
+    disc(cx-r*.5,cy+r*.85,r*.24,'#3a1f4d');disc(cx+r*.5,cy+r*.85,r*.24,'#3a1f4d');
+    disc(cx,cy,r,s.ch?'#fff':COL[(segs.length-i)%2]);
+    if(s.ch){g.lineWidth=C*.07;g.strokeStyle=s.col;g.beginPath();g.arc(cx,cy,r-C*.03,0,7);g.stroke();g.font=`700 ${C*.44}px "Trebuchet MS","Segoe UI",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#3a1f4d';g.fillText(s.ch,cx,cy+C*.03)}
+    else disc(cx-r*.3,cy-r*.35,r*.22,'#fff8')}
+  let [x,y]=pos(0);const d=D[dir];if(bump){const b=Math.sin(bump*3.14)*.16;x+=D[bumpD][0]*b;y+=D[bumpD][1]*b}
+  const no=shake?Math.sin(shake*26)*Math.min(1,shake*2):0;
+  const hx=(x+.5)*C+no*C*.12,hy=(y+.46)*C+jig(0),r=C*.44;
+  g.save();g.translate(hx,hy);g.rotate(no*.32);
+  g.strokeStyle='#3a1f4d';g.lineWidth=C*.05;g.lineCap='round';
+  for(const s of [-1,1]){g.beginPath();g.moveTo(s*r*.35,-r*.8);g.quadraticCurveTo(s*r*.5,-r*1.3,s*r*.8,-r*1.35);g.stroke();disc(s*r*.82,-r*1.35,r*.14,'#ff2e4d')}
+  disc(0,0,r,'#ff5a4a');disc(-r*.62,r*.28,r*.17,'#ff9b8f');disc(r*.62,r*.28,r*.17,'#ff9b8f');
+  const blink=!calm&&clock%3.7<.13;
+  for(const s of [-1,1]){disc(s*r*.36,-r*.2,r*.3,'#fff');if(blink||shake>.2){g.strokeStyle='#3a1f4d';g.lineWidth=r*.12;g.beginPath();g.arc(s*r*.36,-r*.12,r*.2,3.4,6);g.stroke()}else disc(s*r*.36+d[0]*r*.12,-r*.2+d[1]*r*.13,r*.16,'#3a1f4d')}
+  const near=mode==='play'&&things.some(t=>good(t)&&Math.abs(t.x-head()[0])+Math.abs(t.y-head()[1])<2);
+  g.fillStyle='#7a1030';g.strokeStyle='#7a1030';g.lineWidth=r*.12;g.beginPath();
+  if(shake>.05){g.arc(0,r*.72,r*.26,3.6,5.8);g.stroke()}
+  else if(mouth>.1){g.ellipse(0,r*.42,r*.3,r*(.06+.2*Math.abs(Math.sin(mouth*14))),0,0,7);g.fill()}
+  else if(near||moving?.t||dance){g.ellipse(0,r*.42,r*.3,r*.3,0,0,7);g.fill()}
+  else{g.arc(0,r*.2,r*.38,.4,2.74);g.stroke()}
+  g.restore();
+  // стрелка-подсказка рядом с головой
+  if(hinted&&(!moving||auto)&&!shake){const v=D[hinted],k=calm?0:Math.abs(Math.sin(clock*5))*.12,sz=C*.3;g.save();g.translate(hx+v[0]*C*(.72+k),(y+.5)*C+v[1]*C*(.78+k));g.rotate(Math.atan2(v[1],v[0]));
+    g.beginPath();g.moveTo(sz,0);g.lineTo(0,-sz);g.lineTo(0,-sz*.4);g.lineTo(-sz*.8,-sz*.4);g.lineTo(-sz*.8,sz*.4);g.lineTo(0,sz*.4);g.lineTo(0,sz);g.closePath();g.lineJoin='round';g.lineWidth=C*.12;g.strokeStyle='#fff';g.stroke();g.fillStyle='#ff2e4d';g.fill();g.restore()}
+  if(bubble){const big=bubble.big;if(big){const z=Math.min(COLS*C,ROWS*C)*.55;emoji(bubble.s,COLS*C/2,ROWS*C/2,z*(1+(calm?0:Math.sin(clock*5)*.04)))}
+    else{const z=C*.42;g.font=`700 ${z}px "Trebuchet MS","Segoe UI",sans-serif`;const w=g.measureText(bubble.s).width+z*.9,bx=Math.max(w/2+4,Math.min(COLS*C-w/2-4,hx)),up=hy>C*1.6,by=up?hy-C*1.15:hy+C*1.1;
+      g.fillStyle='#fff';g.beginPath();g.roundRect(bx-w/2,by-z*.8,w,z*1.6,z*.7);g.fill();g.fillStyle='#3a1f4d';g.textAlign='center';g.textBaseline='middle';g.fillText(bubble.s,bx,by+z*.05)}}
+}
+function fit(){
+  const b=$('yard').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=Math.max(50,b.width);H=Math.max(50,b.height);
+  cv.width=W*d;cv.height=H*d;C=Math.floor(Math.min((W-30)/COLS,(H-34)/ROWS));X0=(W-C*COLS)/2;Y0=(H-C*ROWS)/2-2;ground()}
+new ResizeObserver(fit).observe($('yard'));
+
+/* ---------- Экраны ---------- */
+function say(){const t=T();if(mode==='menu'){$('ttl').textContent=t.name;$('msg').textContent=t.intro;$('go').textContent=t.play}
+  if(mode==='pause'){$('ttl').textContent=t.pause;$('msg').textContent=t.paused;$('go').textContent=t.go}}
+let held='play';
+function show(m){if(m==='pause')held=mode;mode=m;$('panel').hidden=m==='play'||m==='party';$('pause').hidden=!$('panel').hidden;$('opts').hidden=m==='win';say();
+  if(m!=='play'&&m!=='party')$('go').focus({preventScroll:true});else document.activeElement?.blur()}
+function stages(){$('stage').innerHTML=T().st.map((s,i)=>`<option value="${i}">${i+1}: ${s}</option>`).join('');$('stage').value=S()}
+function seg(id,k,v,names){$(id).innerHTML=v.map((x,i)=>`<label><input type="radio" name="${k}" id="${k}-${x}" value="${x}" ${save[k]===x?'checked':''}><em>${names[i]}</em></label>`).join('');$(id).onchange=e=>{save[k]=e.target.value;auto=null;store()}}
+function fresh(){start();ground();deal();$('say').textContent=''}
+function translate(){
+  const t=T();document.documentElement.lang=save.lang;document.title=t.name;$('pause').textContent=t.pause;$('lang').value=save.lang;$('lang').ariaLabel=t.lang;$('stage').ariaLabel=t.level;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);
+  seg('s-move','move',['step','auto'],t.moves);seg('s-hint','hint',['on','auto','off'],t.hints);seg('s-voice','voice',['on','off'],t.voices);stages();say();if($('home'))$('home').textContent='← '+{ru:'Все игры',uk:'Усі ігри',es:'Todos los juegos',en:'All games'}[save.lang]}
+$('go').onclick=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  if(mode==='pause')show(held);else{fresh();show('play')}};
+$('pause').onclick=()=>show('pause');
+$('snd').onclick=()=>{save.sound=!save.sound;if(!save.sound)window.speechSynthesis?.cancel();store();task();if(mode==='play')$('snd').blur()};
+$('lang').onchange=e=>{save.lang=e.target.value;store();mode='menu';fresh();translate();location.hash=save.lang};
+$('stage').onchange=e=>{save.stage=+e.target.value;store();mode='menu';fresh();say()};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TEXT[h]&&h!==save.lang&&(mode==='menu'||mode==='pause'||mode==='win')){save.lang=h;store();fresh();show('menu');translate()}});
+for(const k of ['up','left','down','right']){const e=document.createElement('div');e.className=k;e.innerHTML=`<svg viewBox="0 0 24 24"><path transform="rotate(${{up:0,right:90,down:180,left:270}[k]} 12 12)" d="M12 2l9 10h-5.500v10h-7V12H3z"/></svg>`;
+  // мышкой не играем: стрелки на экране отвечают только пальцу на планшете
+  e.onpointerdown=v=>{if(v.pointerType==='touch'){v.preventDefault();press(k)}};$('keys').append(e)}
+addEventListener('keydown',e=>{
+  const k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];
+  if((mode==='play'||mode==='party')&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+    if(k){e.preventDefault();press(k,e.repeat)}else if(e.key==='Escape')show('pause');else if(e.key===' ')e.preventDefault()}});
+const away=()=>(mode==='play'||mode==='party')&&show('pause');
+addEventListener('blur',away);document.addEventListener('visibilitychange',()=>document.hidden&&away());
+let last=0;
+function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;if(mode!=='pause')step(dt);draw();requestAnimationFrame(frame)}
+translate();fit();fresh();show('menu');requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

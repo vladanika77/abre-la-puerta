@@ -7,7 +7,7 @@ header { text-align:center; padding:1.25rem 1rem 2.5rem; background:linear-gradi
 .idioma [aria-pressed=true] { background:var(--gold); color:var(--ink); }
 h1 { font-size:clamp(2.5rem,8vw,4.75rem); line-height:1.1; margin:.5rem 0 1rem; text-wrap:balance; }
 header p { max-width:36em; margin:auto; font-size:clamp(1.1rem,2.4vw,1.35rem); text-wrap:balance; }
-main { display:flex; flex-wrap:wrap; justify-content:center; gap:3rem 2rem; width:100%; max-width:1180px; margin:0 auto; padding:1.5rem 1.25rem 3rem; }
+main { display:flex; flex-wrap:wrap; justify-content:center; gap:3rem 2rem; width:100%; max-width:1000px; margin:0 auto; padding:1.5rem 1.25rem 3rem; }
 article { flex:0 1 260px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:.5rem; }
 .puerta { position:relative; display:flex; flex-direction:column; gap:16px; width:230px; height:330px; padding:18px 16px 16px; border:12px solid #e9a23b; border-bottom:0; border-radius:64px 64px 0 0; background:linear-gradient(90deg,#0003,#0000 8% 92%,#0003),var(--c); box-shadow:0 0 0 4px #8a4b1f,0 14px 0 4px #6b3a1e,0 24px 30px #0007; margin:22px 0 30px; transition:transform .2s,box-shadow .2s; }
 .puerta::before { content:""; position:absolute; left:50%; top:-32px; width:64px; height:20px; margin-left:-32px; border-radius:36px 36px 0 0; background:#8a7a4c; }
