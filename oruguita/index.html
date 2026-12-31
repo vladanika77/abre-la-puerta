@@ -12,7 +12,7 @@ html,body{height:100%;overflow:hidden}
 body{margin:0;color-scheme:light;background:#4d9e3c;color:var(--ink);font:600 16px/1.45 "Trebuchet MS","Segoe UI",system-ui,sans-serif;display:grid;grid-template:auto auto 1fr/1fr auto;user-select:none;-webkit-user-select:none}
 button,select{font:inherit;color:inherit;cursor:pointer;border:0}
 :focus-visible{outline:4px solid var(--ink);outline-offset:3px}
-header{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--soil);color:var(--cream)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--bar,var(--soil));color:var(--cream)}
 header button{min-height:44px;padding:0 16px;border-radius:12px;background:#0004}
 header :focus-visible{outline-color:var(--sun)}
 #lvl{white-space:nowrap;font-size:18px}
@@ -28,7 +28,7 @@ header :focus-visible{outline-color:var(--sun)}
 @keyframes hop{to{translate:0 -4px}}
 #yard{grid-row:3;position:relative;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#side{grid-row:3;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;width:270px;padding:16px;background:#3b8430}
+#side{grid-row:3;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;width:270px;padding:16px;background:var(--side,#3b8430)}
 #say{font-size:30px;line-height:1.1;color:#fff;min-height:1.2em;text-align:center}
 #keys{display:grid;grid-template-columns:repeat(3,76px);gap:8px}
 #keys div{height:76px;border-radius:16px;background:#fff;box-shadow:0 6px 0 #b9c7a8;display:grid;place-items:center;touch-action:none}
@@ -54,6 +54,8 @@ select{width:100%;min-height:46px;border-radius:14px;background:#ecdcb6;padding:
 .seg input:focus-visible+em{outline:4px solid var(--hot)}
 #go{width:100%;min-height:60px;margin-top:6px;border-radius:18px;background:var(--hot);color:#fff;font-size:24px;font-weight:700;box-shadow:0 5px 0 #a3142d}
 #go:active{translate:0 4px;box-shadow:0 1px 0 #a3142d}
+@media(min-width:820px){#card{width:780px}#opts{display:grid;grid-template-columns:1fr 1fr;gap:4px 26px}#opts[hidden]{display:none}fieldset{grid-template-columns:92px 1fr}}
+#s-who em{font-size:26px}
 @media(max-width:520px){fieldset{grid-template-columns:1fr;gap:3px}header{gap:8px;padding:8px}header button{padding:0 10px}#dots i{width:10px;height:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 #home{display:grid;place-items:center;min-height:44px;margin-top:10px;color:var(--ink)}
@@ -67,6 +69,7 @@ select{width:100%;min-height:46px;border-radius:14px;background:#ecdcb6;padding:
 <div id="panel"><div id="card">
   <h1 id="ttl"></h1><p id="msg"></p>
   <div id="opts">
+    <fieldset><span data-t="who"></span><div class="seg" id="s-who"></div></fieldset>
     <fieldset><span data-t="lang"></span><select id="lang"><option value="ru">Русский</option><option value="uk">Українська</option><option value="es">Español</option><option value="en">English</option></select></fieldset>
     <fieldset><span data-t="level"></span><select id="stage"></select></fieldset>
     <fieldset><span data-t="move"></span><div class="seg" id="s-move"></div></fieldset>
@@ -84,29 +87,41 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- Тексты ---------- */
 const TEXT={
   ru:{name:'Гусеничка',intro:'Гусеничка проголодалась. Нажимай стрелки на клавиатуре и веди её к еде. Спешить не нужно.',play:'Играть',pause:'Пауза',paused:'Гусеничка тебя ждёт.',go:'Продолжить',
-    on:'Звук включён',off:'Звук выключен',lang:'Язык',level:'Уровень',move:'Как ползёт',hint:'Подсказка',voice:'Голос',
+    on:'Звук включён',off:'Звук выключен',lang:'Язык',level:'Уровень',move:'Движение',hint:'Подсказка',voice:'Голос',
     moves:['По шагу','Сама'],hints:['Всегда','Попозже','Без неё'],voices:['Говорит','Молчит'],
     dir:{up:'Вверх',down:'Вниз',left:'Влево',right:'Вправо'},no:['Не-а!','Не та!','Фу-у!'],yum:['Ням!','Вкусно!','Хрум!'],
     win:'Ура!',done:'Гусеничка наелась и стала бабочкой! Дальше:',all:'Все уровни пройдены! Гусеничка стала самой красивой бабочкой.',next:'Дальше',again:'Ещё раз',
-    st:['вправо и влево','вверх и вниз','все четыре стрелки','с поворотами','вокруг кустов','слова','слова и лишние буквы','предложения']},
+    st:['вправо и влево','вверх и вниз','все четыре стрелки','с поворотами','вокруг кустов','слова','слова и лишние буквы','предложения','лабиринт','догонялки','слова в лабиринте'],
+    who:'Кто едет',whos:['Гусеничка','Машинка','Паровозик','Самолётик'],hey:['Есть!','Отлично!','Ура!'],alls:'Все уровни пройдены! Можно начать заново или выбрать другую фигурку.',wait:'Игра тебя ждёт.',
+    intros:['','Машинка собирает подарки. Нажимай стрелки на клавиатуре и веди её. Спешить не нужно.','Паровозик собирает пассажиров. Нажимай стрелки на клавиатуре и веди его. Спешить не нужно.','Самолётик собирает звёзды и шарики. Нажимай стрелки на клавиатуре и веди его. Спешить не нужно.'],
+    dones:['','Машинка всё собрала и получила кубок! Дальше:','Паровозик всех довёз! Дальше:','Самолётик собрал всё небо! Дальше:']},
   uk:{name:'Гусеничка',intro:'Гусеничка зголодніла. Натискай стрілки на клавіатурі й веди її до їжі. Поспішати не треба.',play:'Грати',pause:'Пауза',paused:'Гусеничка на тебе чекає.',go:'Продовжити',
-    on:'Звук увімкнено',off:'Звук вимкнено',lang:'Мова',level:'Рівень',move:'Як повзе',hint:'Підказка',voice:'Голос',
+    on:'Звук увімкнено',off:'Звук вимкнено',lang:'Мова',level:'Рівень',move:'Рух',hint:'Підказка',voice:'Голос',
     moves:['По кроку','Сама'],hints:['Завжди','Пізніше','Без неї'],voices:['Говорить','Мовчить'],
     dir:{up:'Вгору',down:'Вниз',left:'Ліворуч',right:'Праворуч'},no:['Ні-ні!','Не та!','Фу-у!'],yum:['Ням!','Смачно!','Хрум!'],
     win:'Ура!',done:'Гусеничка наїлася і стала метеликом! Далі:',all:'Усі рівні пройдено! Гусеничка стала найкрасивішим метеликом.',next:'Далі',again:'Ще раз',
-    st:['праворуч і ліворуч','вгору і вниз','усі чотири стрілки','з поворотами','навколо кущів','слова','слова і зайві літери','речення']},
+    st:['праворуч і ліворуч','вгору і вниз','усі чотири стрілки','з поворотами','навколо кущів','слова','слова і зайві літери','речення','лабіринт','доганялки','слова в лабіринті'],
+    who:'Хто їде',whos:['Гусеничка','Машинка','Паровозик','Літачок'],hey:['Є!','Чудово!','Ура!'],alls:'Усі рівні пройдено! Можна почати знову або вибрати іншу фігурку.',wait:'Гра на тебе чекає.',
+    intros:['','Машинка збирає подарунки. Натискай стрілки на клавіатурі й веди її. Поспішати не треба.','Паровозик збирає пасажирів. Натискай стрілки на клавіатурі й веди його. Поспішати не треба.','Літачок збирає зірки й кульки. Натискай стрілки на клавіатурі й веди його. Поспішати не треба.'],
+    dones:['','Машинка все зібрала й отримала кубок! Далі:','Паровозик усіх довіз! Далі:','Літачок зібрав усе небо! Далі:']},
   es:{name:'La oruguita',intro:'La oruguita tiene hambre. Pulsa las flechas del teclado y llévala hasta la comida. No hay prisa.',play:'Jugar',pause:'Pausa',paused:'La oruguita te espera.',go:'Continuar',
     on:'Con sonido',off:'Sin sonido',lang:'Idioma',level:'Nivel',move:'Se mueve',hint:'Pista',voice:'Voz',
     moves:['Paso a paso','Sola'],hints:['Siempre','Más tarde','Sin pista'],voices:['Habla','Callada'],
     dir:{up:'Arriba',down:'Abajo',left:'Izquierda',right:'Derecha'},no:['¡No, no!','¡Esa no!','¡Puaj!'],yum:['¡Ñam!','¡Qué rico!','¡Mmm!'],
     win:'¡Bravo!',done:'¡La oruguita ha comido y ya es una mariposa! Ahora:',all:'¡Todos los niveles superados! La oruguita es la mariposa más bonita.',next:'Seguir',again:'Otra vez',
-    st:['derecha e izquierda','arriba y abajo','las cuatro flechas','con giros','entre arbustos','palabras','palabras y letras de más','frases']},
+    st:['derecha e izquierda','arriba y abajo','las cuatro flechas','con giros','entre arbustos','palabras','palabras y letras de más','frases','laberinto','a pillar','palabras en el laberinto'],
+    who:'Quién va',whos:['Oruguita','Coche','Tren','Avión'],hey:['¡Sí!','¡Muy bien!','¡Genial!'],alls:'¡Todos los niveles superados! Puedes empezar otra vez o elegir otra figura.',wait:'El juego te espera.',
+    intros:['','El coche recoge regalos. Pulsa las flechas del teclado y llévalo. No hay prisa.','El tren recoge pasajeros. Pulsa las flechas del teclado y llévalo. No hay prisa.','El avión recoge estrellas y globos. Pulsa las flechas del teclado y llévalo. No hay prisa.'],
+    dones:['','¡El coche lo ha recogido todo y gana la copa! Ahora:','¡El tren ha llevado a todos! Ahora:','¡El avión ha recogido todo el cielo! Ahora:']},
   en:{name:'Little caterpillar',intro:'The caterpillar is hungry. Press the arrow keys and lead it to the food. There is no hurry.',play:'Play',pause:'Pause',paused:'The caterpillar is waiting for you.',go:'Continue',
     on:'Sound on',off:'Sound off',lang:'Language',level:'Level',move:'Moves',hint:'Hint',voice:'Voice',
     moves:['Step by step','By itself'],hints:['Always','Later','None'],voices:['Speaks','Quiet'],
     dir:{up:'Up',down:'Down',left:'Left',right:'Right'},no:['Nope!','Not that!','Yuck!'],yum:['Yum!','Tasty!','Crunch!'],
     win:'Hooray!',done:'The caterpillar is full and has become a butterfly! Next:',all:'You finished every level! The caterpillar is the prettiest butterfly.',next:'Next',again:'Again',
-    st:['right and left','up and down','all four arrows','with turns','around the bushes','words','words and extra letters','sentences']}
+    st:['right and left','up and down','all four arrows','with turns','around the bushes','words','words and extra letters','sentences','maze','catch me','words in the maze'],
+    who:'Who goes',whos:['Caterpillar','Car','Train','Plane'],hey:['Got it!','Great!','Yay!'],alls:'You finished every level! Start again or choose another figure.',wait:'The game is waiting for you.',
+    intros:['','The car collects presents. Press the arrow keys to drive it. There is no hurry.','The train picks up passengers. Press the arrow keys to drive it. There is no hurry.','The plane collects stars and balloons. Press the arrow keys to fly it. There is no hurry.'],
+    dones:['','The car collected everything and won the cup! Next:','The train took everyone home! Next:','The plane collected the whole sky! Next:']}
 };
 const WORDS={
   ru:'КОТ🐱 ДОМ🏠 СЫР🧀 ЛЕВ🦁 МЯЧ⚽ ЧАЙ🍵 ЛИСА🦊 РЫБА🐟 РОЗА🌹 СЛОН🐘 ЛУНА🌙 МАМА👩 ТОРТ🎂 ЁЛКА🎄',
@@ -121,20 +136,29 @@ const SENT={
   es:['YO JUEGO 🧸','PAPÁ LEE 📖','QUIERO AGUA 🥤','EL SOL BRILLA 🌞','VAMOS A CASA 🏡','COMO UNA PERA 🍐','TENGO UN GATO 🐱','AMO A MI MAMÁ ❤️'],
   en:['I PLAY 🧸','DAD READS 📖','I EAT CAKE 🎂','I SEE A CAT 🐱','WE GO HOME 🏡','I WANT WATER 🥤','I LOVE MOM ❤️','THE SUN IS UP 🌞']
 };
-const FOOD=['🍎','🍓','🍐','🍌','🍇','🍒','🍉','🥕'];
+// Фигурки: у каждой своё поле, своя добыча и своя награда
+const WHO=['bug','car','train','plane'];
+const KIT={
+  bug:{face:'🐛',food:['🍎','🍓','🍐','🍌','🍇','🍒','🍉','🥕'],prize:'🦋',bg:'#4d9e3c',blade:['#5fb34a','#428c33'],edge:'#7a4524',a:'#b5e36b',b:'#a5d95a',side:'#3b8430',bar:'#7a4524'},
+  car:{face:'🚗',food:['🎁','⚽','🧸','🎈','🎂','🍦','🎨','🎸'],prize:'🏆',bg:'#5aa84a',blade:['#6cbb58','#4c953e'],edge:'#f4efe0',a:'#7d8496',b:'#757c8e',side:'#434a5c',bar:'#343a49'},
+  train:{face:'🚂',food:['🐶','🐱','🐰','🐻','🐼','🐸','🐷','🦊'],prize:'🎉',bg:'#dba94f',blade:['#e8bb66','#c9963c'],edge:'#7b4a1e',a:'#f6dda0',b:'#f0d28c',side:'#8a5420',bar:'#6b3a16'},
+  plane:{face:'✈️',food:['⭐','🎈','🌟','🪁','🦋','🌈','🐦','🌙'],prize:'🌟',bg:'#3a9bdc',blade:null,edge:'#ffffff',a:'#a9defa',b:'#9ad6f7',side:'#1f6dab',bar:'#174f80'}
+};
 const D={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 const COL=['#ff8a1f','#ffd92e','#ff5fa8','#38b6ff','#a66bff','#ff5a4a'];
-const COLS=11,ROWS=7;
-const NEED=[6,6,8,8,8,5,5,3];              // сколько заданий на уровне
+const COLS=11,ROWS=7,LAST=10;
+const NEED=[6,6,8,8,8,5,5,3,5,6,4];              // сколько заданий на уровне
 const DELAY=[0,0,0,1.2,2,3,4];             // через сколько секунд подсказать, по мере обучения
 
 /* ---------- Сохранение ---------- */
-let save={lang:['uk','es','en'].find(l=>(navigator.language||'').startsWith(l))||'ru',stage:0,move:'step',hint:'auto',voice:'on',sound:true,know:{up:0,down:0,left:0,right:0}};
+let save={lang:['uk','es','en'].find(l=>(navigator.language||'').startsWith(l))||'ru',stage:0,move:'step',who:'bug',hint:'auto',voice:'on',sound:true,know:{up:0,down:0,left:0,right:0}};
 try{const s=JSON.parse(localStorage.getItem('gusenichka')||'{}');save={...save,...s,know:{...save.know,...s.know}}}catch(e){}
 const store=()=>{try{localStorage.setItem('gusenichka',JSON.stringify(save))}catch(e){}};
 {const h=location.hash.slice(1);if(TEXT[h])save.lang=h}
 if(!TEXT[save.lang])save.lang='ru';
 const T=()=>TEXT[save.lang];
+if(!KIT[save.who])save.who='bug';
+const K=()=>KIT[save.who],me=()=>WHO.indexOf(save.who);
 const pickOf=a=>a[Math.random()*a.length|0];
 
 /* ---------- Звук: у каждой буквы своя нота, те же, что в «Буквопаде» ---------- */
@@ -162,7 +186,8 @@ let W=0,H=0,C=60,X0=0,Y0=0,back;
 let mode='menu',things=[],bush=[],trail=[],segs=[],dir='right',moving=null,queue=null,auto=null,idle=0,clock=0;
 let n=0,quest=null,shake=0,bump=0,bumpD=null,mouth=0,dance=0,bubble=null,bits=[],later=[],wasSaid='',lastPick='',seen=false,bag=[];
 const S=()=>save.stage;
-const letters=()=>S()>4;
+const letters=()=>S()>4&&S()<8||S()===10;
+const maze=()=>S()===8||S()===10;
 const lane=(x,y)=>S()===0?y===3:S()===1?x===5:true;
 const inside=(x,y)=>x>=0&&y>=0&&x<COLS&&y<ROWS&&lane(x,y);
 const at=(x,y)=>things.find(t=>t.x===x&&t.y===y);
@@ -185,8 +210,22 @@ const BACK={up:"down",down:"up",left:"right",right:"left"},rank=k=>k===dir?0:k==
 const free=(x,y)=>inside(x,y)&&!isBush(x,y)&&!at(x,y)&&!trail.some(c=>c[0]===x&&c[1]===y);
 function cells(f){if(!f){const a=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inside(x,y)&&(x!==head()[0]||y!==head()[1]))a.push([x,y]);return a}
   const a=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(free(x,y)&&f(x,y))a.push([x,y]);return a}
+// Лабиринт: сначала кусты везде, потом прокладываем ходы и добавляем несколько лишних, чтобы были обходы
+function dig(){
+  const open=new Set(['0,0']),st=[[0,0]];
+  while(st.length){const [x,y]=st[st.length-1],n=Object.values(D).map(d=>[x+d[0]*2,y+d[1]*2]).filter(([a,b])=>a>=0&&b>=0&&a<COLS&&b<ROWS&&!open.has(a+','+b));
+    if(!n.length){st.pop();continue}const [a,b]=pickOf(n);open.add(a+','+b);open.add((x+a)/2+','+(y+b)/2);st.push([a,b])}
+  bush=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(!open.has(x+','+y))bush.push([x,y]);
+  for(let i=0;i<4;i++)gap()}
+function gap(){const w=bush.filter(([x,y])=>(x+y)%2);if(w.length){const v=pickOf(w);bush=bush.filter(b=>b!==v)}}
+// Можно ли собрать буквы по порядку, не упираясь в чужие
+function solvable(){let from=head();
+  for(let i=0;i<things.length;i++){const rest=new Set(things.slice(i+1).map(t=>t.x+','+t.y)),goal=things[i],seen=new Set([from+'']),q=[from];let ok=false;
+    while(q.length){const [x,y]=q.shift();if(x===goal.x&&y===goal.y){ok=true;break}for(const k in D){const a=x+D[k][0],b=y+D[k][1],s=a+','+b;if(inside(a,b)&&!isBush(a,b)&&!rest.has(s)&&!seen.has(s)){seen.add(s);q.push([a,b])}}}
+    if(!ok)return false;from=[goal.x,goal.y]}
+  return true}
 function start(){ // гусеничка в начале уровня
-  trail=Array.from({length:4},(_,i)=>S()===1?[5,3+i]:[5-i,3]);segs=[{},{},{}];dir=S()===1?'up':'right';moving=queue=auto=null;n=0;things=[];bush=[];bits=[];later=[];lastPick='';bag=[];quest=null;shake=bump=dance=0;bubble=null}
+  trail=Array.from({length:4},(_,i)=>S()===1?[5,3+i]:[5-i,3]);segs=[{},{},{}];dir=S()===1?'up':'right';moving=queue=auto=null;n=0;things=[];bush=[];bits=[];later=[];lastPick='';bag=[];quest=null;shake=bump=dance=0;bubble=null;if(maze()){dig();trail=trail.map(()=>[0,0])}}
 function deal(){
   things=[];idle=0;seen=false;const [hx,hy]=head();
   if(!letters()){
@@ -195,24 +234,28 @@ function deal(){
       if(!things.length||reach()[hx+','+hy]===undefined){bush=[];things=[];food(()=>true)}}
     else if(S()<3){const far=(x,y)=>Math.abs(x-hx)+Math.abs(y-hy)>1&&(x===hx||y===hy),side=(x,y)=>x>hx?'r':x<hx?'l':y>hy?'d':'u';
       food((x,y)=>far(x,y)&&side(x,y)!==lastPick)||food(far)||food(()=>true)||food(null);const t=things[0];lastPick=side(t.x,t.y)}
+    else if(S()===8)food((x,y)=>Math.abs(x-hx)+Math.abs(y-hy)>5)||food(()=>true)||food(null);
     else food((x,y)=>Math.abs(x-hx)>1&&Math.abs(y-hy)>1)||food(()=>true);
   }else{
     if(!quest||quest.w>=quest.words.length){
-      const pool=S()===7?SENT[save.lang]:WORDS[save.lang].split(' ');if(!bag.length)bag=S()===7?[...pool]:[...pool].sort(()=>Math.random()-.5);
+      const pool=S()===7?SENT[save.lang]:WORDS[save.lang].split(' ').filter(w=>S()!==10||[...w].filter(c=>NOTE[plain(c)]!==undefined).length<5);if(!bag.length)bag=S()===7?[...pool]:[...pool].sort(()=>Math.random()-.5);
       const raw=bag.shift(),m=S()===7?raw.lastIndexOf(' '):[...raw].findIndex(c=>!NOTE.hasOwnProperty(plain(c)));
       const txt=S()===7?raw.slice(0,m):[...raw].slice(0,m).join(''),pic=S()===7?raw.slice(m+1):[...raw].slice(m).join('');
       quest={words:txt.split(' '),w:0,i:0,pic};
     }
     const list=[...quest.words[quest.w]];
     if(S()===6){const abc=[...new Set([...WORDS[save.lang]].filter(c=>NOTE[c]!==undefined&&!list.includes(c)))];for(let i=0;i<3;i++)list.push(abc.splice(Math.random()*abc.length|0,1)[0])}
-    for(const ch of list){
+    if(S()===10)for(let k=1;;k++){ // в лабиринте буквы не должны перекрывать дорогу друг другу
+      things=[];for(const ch of list){const c=cells((x,y)=>Math.abs(x-hx)+Math.abs(y-hy)>1);if(c.length){const [x,y]=pickOf(c);things.push({x,y,ch,t:0,col:pickOf(COL)})}}
+      if(things.length===list.length&&solvable())break;if(k%25===0)gap()}
+    else for(const ch of list){
       const apart=r=>(x,y)=>Math.max(Math.abs(x-hx),Math.abs(y-hy))>1&&things.every(t=>Math.max(Math.abs(t.x-x),Math.abs(t.y-y))>r);
       const c=[1,0].map(r=>cells(apart(r))).find(c=>c.length)||cells(()=>true);const [x,y]=pickOf(c);things.push({x,y,ch,t:0,col:pickOf(COL)});
     }
   }
   task();
 }
-function food(f){const c=cells(f);if(!c.length)return false;const [x,y]=pickOf(c);things.push({x,y,e:pickOf(FOOD),t:0});return true}
+function food(f){const c=cells(f);if(!c.length)return false;const [x,y]=pickOf(c);things.push({x,y,e:pickOf(K().food),t:0,hops:S()===9?4:0,wait:2});return true}
 function task(){
   const q=quest;$('task').hidden=!letters();
   if(letters()&&q){const len=q.words.join(' ').length;$('task').style.setProperty('--t',Math.max(26,Math.min(56,(innerWidth-130)/len-6))+'px');
@@ -233,12 +276,12 @@ function go(k){ // шаг в сторону k
   moving={p:0,t};pluck(STEP[k]-12,0,.12);
 }
 function no(t){ // чужая буква: гусеничка мотает головой
-  shake=1;t.no=1;auto=null;queue=null;bubble={s:pickOf(T().no),t:1.5};
+  shake=1;t.no=1;auto=null;queue=null;bubble={s:pickOf(me()?T().no.slice(0,2):T().no),t:1.5};
   tone(330,250,.16,'triangle',.3);tone(250,180,.24,'triangle',.3,.2);
 }
 function eat(t){
   things.splice(things.indexOf(t),1);mouth=1;auto=save.move==='auto'?auto:null;
-  segs.unshift({ch:t.ch,col:t.col});if(S()<2&&segs.length>4)segs.pop(); // на узкой дорожке не растёт длиннее, чтобы осталось место
+  segs.unshift({ch:t.ch,col:t.col,e:t.e});if(S()<2&&segs.length>4)segs.pop(); // на узкой дорожке не растёт длиннее, чтобы осталось место
  trail.push([...trail[trail.length-1]]);
   queue=null;pop(t.x,t.y,14);
   if(t.ch){note(t.ch);quest.i++;
@@ -251,7 +294,7 @@ function eat(t){
     if(end)bubble={s:quest.pic,t:len+1.2,big:true};
     later.push({t:len+(end?1.5:.6),f:()=>{segs=[{},{},{}];trail.length=Math.min(trail.length,5);dance=0;mode='play';if(end){n++;task();if(n>=NEED[S()])return win()}deal()}});
     return}
-  n++;tone(420,160,.09,'square',.07);tone(420,160,.09,'square',.07,.12);pluck(12,.05,.2);bubble={s:pickOf(T().yum),t:1};task();
+  n++;tone(420,160,.09,'square',.07);tone(420,160,.09,'square',.07,.12);pluck(12,.05,.2);bubble={s:pickOf(me()?T().hey:T().yum),t:1};task();
   if(n>=NEED[S()]){mode='party';dance=1;auto=queue=null;later.push({t:1.3,f:win})}else deal();
 }
 function press(k,rep){
@@ -265,8 +308,8 @@ function press(k,rep){
   go(k);
 }
 function win(){
-  const end=S()===7;mode='win';n=0;
-  $('ttl').textContent=T().win+' 🦋';$('msg').textContent=end?T().all:T().done+' '+T().st[S()+1]+'.';$('go').textContent=end?T().again:T().next;
+  const end=S()===LAST;mode='win';n=0;
+  $('ttl').textContent=T().win+' '+K().prize;$('msg').textContent=end?(me()?T().alls:T().all):(T().dones[me()]||T().done)+' '+T().st[S()+1]+'.';$('go').textContent=end?T().again:T().next;
   if(!end){save.stage++;store()}
   [0,4,7,12].forEach((s,i)=>pluck(s,i*.13));stages();show('win');
 }
@@ -277,6 +320,11 @@ function step(dt){
   clock+=dt;
   for(const e of [...later])if((e.t-=dt)<=0){later.splice(later.indexOf(e),1);e.f()}
   for(const t of things){t.t=Math.min(1,t.t+dt*3);if(t.no)t.no=Math.max(0,t.no-dt*1.4)}
+  if(S()===9&&mode==='play')for(const t of things){ // догонялки: добыча отпрыгивает, пока не устанет
+    if(t.hop)t.hop=Math.max(0,t.hop-dt*4);
+    if(t.hops>0&&moving?.t!==t&&(t.wait-=dt)<=0){const [hx,hy]=head(),far=c=>Math.abs(c[0]-hx)+Math.abs(c[1]-hy);
+      const c=Object.values(D).map(d=>[t.x+d[0],t.y+d[1]]).filter(([x,y])=>free(x,y)).sort((a,b)=>far(b)-far(a))[0];
+      t.wait=2;t.hops--;if(c){t.from=[t.x,t.y];[t.x,t.y]=c;t.hop=1;tone(500,900,.1,'sine',.08)}}}
   for(const b of bits){b.l-=dt*1.4;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=9*dt}bits=bits.filter(b=>b.l>0);
   shake=Math.max(0,shake-dt*1.1);bump=Math.max(0,bump-dt*4);mouth=Math.max(0,mouth-dt*2.2);
   if(bubble&&(bubble.t-=dt)<=0)bubble=null;
@@ -302,18 +350,19 @@ function disc(x,y,r,c){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=c;g.fill()}
 function ground(){ // трава рисуется один раз и хранится картинкой
   back=document.createElement('canvas');back.width=cv.width;back.height=cv.height;const b=back.getContext('2d');b.setTransform(cv.width/W,0,0,cv.height/H,0,0);
   let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
-  b.fillStyle='#4d9e3c';b.fillRect(0,0,W,H);
-  for(let i=0;i<W*H/2600;i++){const x=r()*W,y=r()*H;b.strokeStyle=i%2?'#5fb34a':'#428c33';b.lineWidth=2.5;b.lineCap='round';b.beginPath();b.moveTo(x-4,y-7);b.lineTo(x,y);b.lineTo(x+4,y-8);b.stroke()}
-  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inside(x,y)){b.fillStyle='#7a4524';b.beginPath();b.roundRect(X0+x*C-5,Y0+y*C-5,C+10,C+14,14);b.fill()}
-  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inside(x,y)){b.fillStyle=(x+y)%2?'#b5e36b':'#a5d95a';b.fillRect(X0+x*C,Y0+y*C,C+.5,C+.5)}
-  if(S()<2)for(let i=0;i<44;i++){const x=r()*COLS|0,y=r()*ROWS|0;if([0,1,-1].some(k=>inside(x+k,y)||inside(x,y+k)))continue;const px=X0+(x+.2+r()*.6)*C,py=Y0+(y+.2+r()*.6)*C,c=['#fff','#ffd92e','#ff9bc8'][i%3];
+  const k=K();b.fillStyle=k.bg;b.fillRect(0,0,W,H);document.body.style.setProperty('--side',k.side);document.body.style.setProperty('--bar',k.bar);
+  if(!k.blade)for(let i=0;i<W*H/26000;i++){const x=r()*W,y=r()*H,q=14+r()*16;b.fillStyle='#ffffff70';for(const [a,e,z] of [[0,0,1],[-.9,.25,.7],[.95,.2,.75]]){b.beginPath();b.arc(x+a*q,y+e*q,q*z,0,7);b.fill()}}
+  else for(let i=0;i<W*H/2600;i++){const x=r()*W,y=r()*H;b.strokeStyle=k.blade[i%2];b.lineWidth=2.5;b.lineCap='round';b.beginPath();b.moveTo(x-4,y-7);b.lineTo(x,y);b.lineTo(x+4,y-8);b.stroke()}
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inside(x,y)){b.fillStyle=k.edge;b.beginPath();b.roundRect(X0+x*C-5,Y0+y*C-5,C+10,C+14,14);b.fill()}
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inside(x,y)){b.fillStyle=(x+y)%2?k.a:k.b;b.fillRect(X0+x*C,Y0+y*C,C+.5,C+.5)}
+  if(S()<2&&k.blade)for(let i=0;i<44;i++){const x=r()*COLS|0,y=r()*ROWS|0;if([0,1,-1].some(k=>inside(x+k,y)||inside(x,y+k)))continue;const px=X0+(x+.2+r()*.6)*C,py=Y0+(y+.2+r()*.6)*C,c=['#fff','#ffd92e','#ff9bc8'][i%3];
     for(let a=0;a<5;a++){b.beginPath();b.arc(px+Math.cos(a*1.257)*7,py+Math.sin(a*1.257)*7,5.5,0,7);b.fillStyle=c;b.fill()}b.beginPath();b.arc(px,py,4.5,0,7);b.fillStyle='#ff8a1f';b.fill()}
 }
 function draw(){
   g.setTransform(1,0,0,1,0,0);g.drawImage(back,0,0);g.setTransform(cv.width/W,0,0,cv.height/H,0,0);
   g.save();g.translate(X0,Y0);
-  for(const [x,y] of bush){const cx=(x+.5)*C,cy=(y+.55)*C;disc(cx,cy+C*.1,C*.4,'#2c6b25');disc(cx-C*.2,cy,C*.25,'#3b8430');disc(cx+C*.2,cy,C*.25,'#3b8430');disc(cx,cy-C*.16,C*.28,'#4a9a3b');disc(cx-C*.1,cy-C*.05,C*.05,'#ff5a4a');disc(cx+C*.16,cy+C*.08,C*.05,'#ff5a4a')}
-  for(const t of things){const z=C*(.2+.8*t.t),cx=(t.x+.5)*C+(t.no?Math.sin(t.no*40)*C*.07:0),cy=(t.y+.5)*C,ok=good(t);
+  for(const [x,y] of bush){const cx=(x+.5)*C,cy=(y+.55)*C;if(save.who!=='bug'){block(cx,cy);continue}disc(cx,cy+C*.1,C*.4,'#2c6b25');disc(cx-C*.2,cy,C*.25,'#3b8430');disc(cx+C*.2,cy,C*.25,'#3b8430');disc(cx,cy-C*.16,C*.28,'#4a9a3b');disc(cx-C*.1,cy-C*.05,C*.05,'#ff5a4a');disc(cx+C*.16,cy+C*.08,C*.05,'#ff5a4a')}
+  for(const t of things){const z=C*(.2+.8*t.t),h=t.hop||0,ox=h?(t.from[0]-t.x)*h:0,oy=h?(t.from[1]-t.y)*h-Math.sin(h*3.14)*.35:0,cx=(t.x+ox+.5)*C+(t.no?Math.sin(t.no*40)*C*.07:0),cy=(t.y+oy+.5)*C,ok=good(t);
     if(t.ch){const on=ok&&hinted;disc(cx,cy+C*.04,z*.42,'#0002');if(on)disc(cx,cy,z*(.46+(calm?0:Math.sin(clock*7)*.025)),'#ff2e4d');disc(cx,cy,z*.4,'#fff');
       g.font=`700 ${z*.56}px "Trebuchet MS","Segoe UI",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#3a1f4d';g.fillText(t.ch,cx,cy+z*.03)}
     else emoji(t.e,cx,cy-(calm?0:Math.abs(Math.sin(clock*3))*C*.05),z*.68)}
@@ -321,7 +370,39 @@ function draw(){
   for(const b of bits){g.globalAlpha=Math.max(0,b.l);disc(b.x*C,b.y*C,C*.09,b.c)}g.globalAlpha=1;
   g.restore();
 }
+// Препятствия: конусы на дороге, камни в пустыне, тучки в небе
+function block(x,y){
+  if(save.who==='car'){g.fillStyle='#343a49';g.beginPath();g.roundRect(x-C*.34,y+C*.2,C*.68,C*.14,C*.05);g.fill();
+    const cone=(a,b,f)=>{g.fillStyle=f;g.beginPath();g.moveTo(x-C*(.05+.24*a),y-C*.42+C*.64*a);g.lineTo(x+C*(.05+.24*a),y-C*.42+C*.64*a);g.lineTo(x+C*(.05+.24*b),y-C*.42+C*.64*b);g.lineTo(x-C*(.05+.24*b),y-C*.42+C*.64*b);g.fill()};
+    cone(0,1,'#ff7a1a');cone(.3,.5,'#fff');cone(.7,.86,'#fff')}
+  else if(save.who==='train'){disc(x+C*.12,y+C*.06,C*.28,'#8d8f98');disc(x-C*.13,y+C*.1,C*.25,'#a3a5ae');disc(x,y-C*.1,C*.26,'#b6b8c1');disc(x-C*.07,y-C*.17,C*.08,'#d6d8de')}
+  else{disc(x-C*.2,y+C*.02,C*.21,'#5b6b8c');disc(x+C*.2,y+C*.02,C*.22,'#5b6b8c');disc(x,y-C*.1,C*.26,'#6b7c9f');g.fillStyle='#ffd92e';g.beginPath();g.moveTo(x+C*.04,y+C*.04);g.lineTo(x-C*.12,y+C*.28);g.lineTo(x,y+C*.26);g.lineTo(x-C*.05,y+C*.44);g.lineTo(x+C*.14,y+C*.19);g.lineTo(x+C*.02,y+C*.2);g.fill()}}
+// Машинка, паровозик и самолётик: вид сверху, нос смотрит туда, куда едем
+let turn=0;
+function ride(){
+  const p=moving?ease(Math.min(1,moving.p)):1,pos=i=>{const a=trail[Math.min(i,trail.length-1)],b=trail[Math.min(i+1,trail.length-1)],m=mix(b,a,p);return [(m[0]+.5)*C,(m[1]+.5)*C]};
+  const jig=i=>dance&&!calm?Math.sin(clock*11-i*.9)*C*.1:0,P=segs.map((_,i)=>pos(i+1)),w=save.who,box=(x,y,a,b,q,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x*C,y*C,a*C,b*C,q*C);g.fill()};
+  if(w!=='plane'){g.strokeStyle='#3a1f4d';g.lineWidth=C*.08;g.beginPath();g.moveTo(...pos(0));P.forEach(q=>g.lineTo(...q));g.stroke()}
+  for(let i=segs.length-1;i>=0;i--){const s=segs[i],[x,y]=P[i],f=i?P[i-1]:pos(0),up=Math.abs(f[1]-y)>Math.abs(f[0]-x),cy=y+jig(i+1),has=s.ch||s.e;
+    g.save();g.translate(x,cy);if(up)g.rotate(Math.PI/2);
+    if(w==='plane'){disc(-C*.17,C*.03,C*.2,'#fff');disc(C*.17,C*.03,C*.2,'#fff');disc(0,-C*.02,C*(has?.34:.25),'#fff')}
+    else{for(const a of [-.24,.12])for(const b of [-.36,.27])box(a,b,.13,.09,.03,'#2a2233');box(-.34,-.3,.68,.6,w==='car'?.14:.07,COL[(segs.length-i)%COL.length]);box(-.27,-.23,.54,.46,.09,has?'#fff':'#ffffff55')}
+    g.restore();
+    if(s.ch){g.font=`700 ${C*.44}px "Trebuchet MS","Segoe UI",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#3a1f4d';g.fillText(s.ch,x,cy+C*.03)}else if(s.e)emoji(s.e,x,cy,C*.42)}
+  let [x,y]=pos(0);if(bump){const b=Math.sin(bump*3.14)*.16*C;x+=D[bumpD][0]*b;y+=D[bumpD][1]*b}
+  const v=D[dir],goal=Math.atan2(v[1],v[0]);let d=(goal-turn)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;turn+=d*.35;
+  const no=shake?Math.sin(shake*26)*Math.min(1,shake*2):0,shut=shake>.2||!calm&&clock%3.7<.13;y+=jig(0);
+  const eyes=(ex,q)=>{for(const b of [-1,1]){disc(ex*C,b*q*1.15*C,q*C,'#fff');if(shut){g.strokeStyle='#3a1f4d';g.lineWidth=C*.045;g.beginPath();g.moveTo(ex*C,(b*q*1.15-q*.7)*C);g.lineTo(ex*C,(b*q*1.15+q*.7)*C);g.stroke()}else disc((ex+q*.35)*C,b*q*1.15*C,q*.52*C,'#3a1f4d')}};
+  if(w==='train'&&!calm&&moving)for(let i=1;i<4;i++)disc(x-v[0]*C*.2*i+C*.1*i,y-v[1]*C*.2*i-C*.22*i,C*(.08+.04*i),`rgba(255,255,255,${.75-.2*i})`);
+  g.save();g.translate(x,y);g.rotate(turn+no*.45);g.lineCap='round';
+  if(w==='car'){for(const a of [-.3,.16])for(const b of [-.4,.29])box(a,b,.18,.11,.04,'#2a2233');box(-.45,-.33,.9,.66,.2,'#ff2e4d');box(-.36,-.23,.2,.46,.07,'#8fd3f7');box(-.12,-.25,.34,.5,.1,'#bfe8ff');disc(C*.4,-C*.2,C*.07,'#ffe97a');disc(C*.4,C*.2,C*.07,'#ffe97a');eyes(.06,.12)}
+  else if(w==='train'){for(const a of [-.36,-.08,.2])for(const b of [-.39,.3])box(a,b,.17,.09,.04,'#2a2233');box(-.45,-.33,.86,.66,.08,'#1f7ae0');box(-.45,-.27,.3,.54,.05,'#ffd92e');box(.36,-.27,.12,.54,.05,'#ff2e4d');disc(-C*.3,0,C*.1,'#3a1f4d');eyes(.12,.13)}
+  else{g.scale(1.2,1.2);g.fillStyle='#ff2e4d';g.beginPath();g.moveTo(C*.12,-C*.1);g.lineTo(-C*.12,-C*.48);g.lineTo(-C*.26,-C*.48);g.lineTo(-C*.14,0);g.lineTo(-C*.26,C*.48);g.lineTo(-C*.12,C*.48);g.lineTo(C*.12,C*.1);g.fill();
+    g.beginPath();g.moveTo(-C*.32,0);g.lineTo(-C*.5,-C*.22);g.lineTo(-C*.42,0);g.lineTo(-C*.5,C*.22);g.fill();box(-.46,-.15,.9,.3,.15,'#ffd92e');
+    g.strokeStyle='#3a1f4d';g.lineWidth=C*.06;const a=calm?.26:Math.cos(clock*30)*.26;g.beginPath();g.moveTo(C*.47,-C*a);g.lineTo(C*.47,C*a);g.stroke();eyes(.18,.1)}
+  g.restore();return [x,y]}
 function worm(){
+  if(save.who!=='bug'){const [x,y]=ride();return badges(x,y)}
   const p=moving?ease(Math.min(1,moving.p)):1,pos=i=>{const a=trail[Math.min(i,trail.length-1)],b=trail[Math.min(i+1,trail.length-1)];return mix(b,a,p)};
   const jig=i=>dance&&!calm?Math.sin(clock*11-i*.9)*C*.13:0;
   for(let i=segs.length-1;i>=0;i--){const [x,y]=pos(i+1),s=segs[i],cx=(x+.5)*C,cy=(y+.5)*C+jig(i+1),r=C*(s.ch?.38:.33);
@@ -344,8 +425,9 @@ function worm(){
   else if(mouth>.1){g.ellipse(0,r*.42,r*.3,r*(.06+.2*Math.abs(Math.sin(mouth*14))),0,0,7);g.fill()}
   else if(near||moving?.t||dance){g.ellipse(0,r*.42,r*.3,r*.3,0,0,7);g.fill()}
   else{g.arc(0,r*.2,r*.38,.4,2.74);g.stroke()}
-  g.restore();
-  // стрелка-подсказка рядом с головой
+  g.restore();badges(hx,hy)}
+function badges(hx,hy){ // стрелка-подсказка рядом с головой и облачко со словами
+  const [,y]=[0,hy/C-.46];
   if(hinted&&(!moving||auto)&&!shake){const v=D[hinted],k=calm?0:Math.abs(Math.sin(clock*5))*.12,sz=C*.3;g.save();g.translate(hx+v[0]*C*(.72+k),(y+.5)*C+v[1]*C*(.78+k));g.rotate(Math.atan2(v[1],v[0]));
     g.beginPath();g.moveTo(sz,0);g.lineTo(0,-sz);g.lineTo(0,-sz*.4);g.lineTo(-sz*.8,-sz*.4);g.lineTo(-sz*.8,sz*.4);g.lineTo(0,sz*.4);g.lineTo(0,sz);g.closePath();g.lineJoin='round';g.lineWidth=C*.12;g.strokeStyle='#fff';g.stroke();g.fillStyle='#ff2e4d';g.fill();g.restore()}
   if(bubble){const big=bubble.big;if(big){const z=Math.min(COLS*C,ROWS*C)*.55;emoji(bubble.s,COLS*C/2,ROWS*C/2,z*(1+(calm?0:Math.sin(clock*5)*.04)))}
@@ -358,8 +440,8 @@ function fit(){
 new ResizeObserver(fit).observe($('yard'));
 
 /* ---------- Экраны ---------- */
-function say(){const t=T();if(mode==='menu'){$('ttl').textContent=t.name;$('msg').textContent=t.intro;$('go').textContent=t.play}
-  if(mode==='pause'){$('ttl').textContent=t.pause;$('msg').textContent=t.paused;$('go').textContent=t.go}}
+function say(){const t=T();if(mode==='menu'){$('ttl').textContent=t.name;$('msg').textContent=t.intros[me()]||t.intro;$('go').textContent=t.play}
+  if(mode==='pause'){$('ttl').textContent=t.pause;$('msg').textContent=me()?t.wait:t.paused;$('go').textContent=t.go}}
 let held='play';
 function show(m){if(m==='pause')held=mode;mode=m;$('panel').hidden=m==='play'||m==='party';$('pause').hidden=!$('panel').hidden;$('opts').hidden=m==='win';say();
   if(m!=='play'&&m!=='party')$('go').focus({preventScroll:true});else document.activeElement?.blur()}
@@ -369,6 +451,7 @@ function fresh(){start();ground();deal();$('say').textContent=''}
 function translate(){
   const t=T();document.documentElement.lang=save.lang;document.title=t.name;$('pause').textContent=t.pause;$('lang').value=save.lang;$('lang').ariaLabel=t.lang;$('stage').ariaLabel=t.level;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);
+  seg('s-who','who',WHO,WHO.map((w,i)=>`<span role="img" aria-label="${t.whos[i]}" title="${t.whos[i]}">${KIT[w].face}</span>`));
   seg('s-move','move',['step','auto'],t.moves);seg('s-hint','hint',['on','auto','off'],t.hints);seg('s-voice','voice',['on','off'],t.voices);stages();say();if($('home'))$('home').textContent='← '+{ru:'Все игры',uk:'Усі ігри',es:'Todos los juegos',en:'All games'}[save.lang]}
 $('go').onclick=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
   if(mode==='pause')show(held);else{fresh();show('play')}};
@@ -376,6 +459,7 @@ $('pause').onclick=()=>show('pause');
 $('snd').onclick=()=>{save.sound=!save.sound;if(!save.sound)window.speechSynthesis?.cancel();store();task();if(mode==='play')$('snd').blur()};
 $('lang').onchange=e=>{save.lang=e.target.value;store();mode='menu';fresh();translate();location.hash=save.lang};
 $('stage').onchange=e=>{save.stage=+e.target.value;store();mode='menu';fresh();say()};
+$('s-who').addEventListener('change',()=>setTimeout(()=>{ground();if(!letters())for(const t of things)t.e=pickOf(K().food);say()}));
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TEXT[h]&&h!==save.lang&&(mode==='menu'||mode==='pause'||mode==='win')){save.lang=h;store();fresh();show('menu');translate()}});
 for(const k of ['up','left','down','right']){const e=document.createElement('div');e.className=k;e.innerHTML=`<svg viewBox="0 0 24 24"><path transform="rotate(${{up:0,right:90,down:180,left:270}[k]} 12 12)" d="M12 2l9 10h-5.500v10h-7V12H3z"/></svg>`;
   // мышкой не играем: стрелки на экране отвечают только пальцу на планшете

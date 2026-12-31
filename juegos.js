@@ -2,7 +2,7 @@
 const JUEGOS = [
   { id: 'oruguita', color: '#b83280', listo: true, zip: 'descargas/oruguita.zip', mb: '&lt;1', idioma: true,
     fotos: ['oruguita/fotos/oruga.svg', 'oruguita/fotos/flechas.svg', 'oruguita/fotos/letras.svg', 'oruguita/fotos/mariposa.svg'],
-    es: ['La oruguita', 'Aprender las flechas y recoger letras, palabras y frases. En español, ucraniano, ruso e inglés.', 'Teclado o tableta'], uk: ['Гусеничка', 'Вчимо стрілки, збираємо літери, слова й речення. Українською, іспанською, російською та англійською.', 'Клавіатура або планшет'] },
+    es: ['La oruguita', 'Una oruga, un coche, un tren o un avión: aprender las flechas y formar palabras. En español, ucraniano, ruso e inglés.', 'Teclado o tableta'], uk: ['Гусеничка', 'Гусеничка, машинка, паровозик або літачок: вчимо стрілки і збираємо слова. Українською, іспанською, російською та англійською.', 'Клавіатура або планшет'] },
   { id: 'letras', color: '#6a4fb3', listo: true, zip: 'descargas/letras.zip', mb: '&lt;1', idioma: true,
     fotos: ['letras/fotos/letra.svg', 'letras/fotos/salva.svg', 'letras/fotos/mano.svg', 'letras/fotos/tecla.svg'],
     es: ['Lluvia de letras', 'Encontrar cada letra en el teclado. En español, ucraniano, ruso e inglés.'], uk: ['Буквопад', 'Знайти кожну літеру на клавіатурі. Українською, іспанською, російською та англійською.'] },
